@@ -3,6 +3,27 @@ const board = document.querySelector("#board");
 const movesDisplay = document.querySelector("#moves");
 const statusDisplay = document.querySelector("#status");
 const restartButton = document.querySelector("#restart");
+
+// New Moves Found - 4/12/2026
+let movesFound = 0;
+const movesFoundDisplay = document.querySelector("#moves-found");
+
+// Timer
+let seconds = 0;
+let timer = null;
+const timerDisplay = document.querySelector("#timer");
+
+function startTimer() {
+    timer = setInterval(() => {
+        seconds++;
+        timerDisplay.textContent = seconds;
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+}
  
 const gameState = {
     cards: [],
@@ -85,8 +106,18 @@ function handleCardClick(cardId) {
     if (card.isMatched) return;
     if (gameState.flippedCards.some((item) => item.id === cardId)) return;
  
+    // Start the timer on the first card click
+    if (timer === null) {
+      console.log("Starting timer");
+        startTimer();
+    }
+
     revealCard(cardId);
- 
+
+    // Update moves found display on every card click
+    movesFound++;
+    movesFoundDisplay.textContent = movesFound;
+
     if (gameState.flippedCards.length !== 2) return;
  
     gameState.moves++;
@@ -98,7 +129,7 @@ function handleCardClick(cardId) {
         firstCard.isMatched = true;
         secondCard.isMatched = true;
         gameState.matchedPairs++;
- 
+
     const firstButton = board.querySelector(`[data-id="${firstCard.id}"]`);
     const secondButton = board.querySelector(`[data-id="${secondCard.id}"]`);
  
@@ -112,7 +143,8 @@ function handleCardClick(cardId) {
  
     if (gameState.matchedPairs === symbols.length) {
       gameState.isGameOver = true;
-      updateStatus(`You won in ${gameState.moves} moves!`);
+      stopTimer();
+      updateStatus(`You won in ${gameState.moves} moves and ${seconds} seconds!`);
     }
   } else {
     gameState.isLocked = true;
@@ -134,7 +166,14 @@ function startGame() {
   gameState.moves = 0;
   gameState.isLocked = false;
   gameState.isGameOver = false;
- 
+
+  movesFound = 0;
+  movesFoundDisplay.textContent = movesFound;
+
+  stopTimer();
+  seconds = 0;
+  timerDisplay.textContent = seconds;
+
   updateMoves();
   updateStatus("Choose any card to begin.");
   renderCards();
