@@ -24,6 +24,27 @@ function stopTimer() {
     clearInterval(timer);
     timer = null;
 }
+
+// Best Score (saved in localStorage so it stays after a page reload)
+let bestScore = Number(localStorage.getItem("bestScore")) || 0;
+const bestScoreDisplay = document.querySelector("#best-score");
+bestScoreDisplay.textContent = bestScore;
+
+function calculateScore(matches, moves) {
+    return matches * 10 - moves;
+}
+
+function updateBestScore(newScore) {
+    if (newScore > bestScore) {
+        bestScore = newScore;
+
+        localStorage.setItem("bestScore", bestScore);
+        bestScoreDisplay.textContent = bestScore;
+
+        return true; // new best score
+    }
+    return false;
+}
  
 const gameState = {
     cards: [],
@@ -144,7 +165,15 @@ function handleCardClick(cardId) {
     if (gameState.matchedPairs === symbols.length) {
       gameState.isGameOver = true;
       stopTimer();
-      updateStatus(`You won in ${gameState.moves} moves and ${seconds} seconds!`);
+
+      const score = calculateScore(gameState.matchedPairs, gameState.moves);
+      const isNewBest = updateBestScore(score);
+
+      if (isNewBest) {
+        updateStatus(`New best score: ${score}! You won in ${gameState.moves} moves and ${seconds} seconds!`);
+      } else {
+        updateStatus(`You won in ${gameState.moves} moves and ${seconds} seconds! Score: ${score}`);
+      }
     }
   } else {
     gameState.isLocked = true;
